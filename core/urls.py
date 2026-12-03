@@ -22,4 +22,5 @@ urlpatterns = [
     path("organizers/", views.organizer_list, name="organizer_list"),
     path("organizers/<int:organizer_id>/delete/",views.organizer_delete,name="organizer_delete",),
     path("ajax/teams/", views.teams_by_game, name="teams_by_game"),
+    path('games/', views.games_list, name='games_list'),
 ]

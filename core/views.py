@@ -20,7 +20,7 @@ from .forms import (
     OrganizerForm,
     TeamForm,
 )
-from .models import Profile, Event, PlannedEvent, Team, Organizer
+from .models import Profile, Event, PlannedEvent, Team, Organizer, Game
 
 
 class CustomLoginView(LoginView):
@@ -168,6 +168,7 @@ def event_create(request):
 
     return render(request, "events/event_form.html", {
         "form": form,
+        "page_title": "Dodaj wydarzenie",
     })
 
 
@@ -244,12 +245,15 @@ def game_create(request):
 
 @staff_member_required
 def organizer_create(request):
-    form = OrganizerForm(request.POST or None)
+    if request.method == "POST":
+        form = OrganizerForm(request.POST, request.FILES)
 
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Organizator został dodany.")
-        return redirect("organizer_list")
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Organizator został dodany.")
+            return redirect("organizer_list")
+    else:
+        form = OrganizerForm()
 
     return render(request, "events/organizer_form.html", {
         "form": form,
@@ -370,7 +374,7 @@ def team_create(request):
     else:
         form = TeamForm()
 
-    return render(request, "core/team_create.html", {
+    return render(request, "core/team_form.html", {
         "form": form,
     })
 
@@ -430,4 +434,11 @@ def team_delete(request, team_id):
             "Drużyna zostanie odłączona od wydarzeń, "
             "do których była przypisana. Same wydarzenia pozostaną."
         ),
+    })
+
+def games_list(request):
+    games = Game.objects.all().order_by('name')
+
+    return render(request, 'core/games_list.html', {
+        'games': games
     })

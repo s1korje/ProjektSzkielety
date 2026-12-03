@@ -47,6 +47,12 @@ class Game(models.Model):
     genre = models.CharField(max_length=100, blank=True)
     description = models.TextField(blank=True)
 
+    logo = models.ImageField(
+        upload_to='games/',
+        blank=True,
+        null=True
+    )
+
     class Meta:
         ordering = ["name"]
         verbose_name = "Gra"
@@ -60,6 +66,12 @@ class Organizer(models.Model):
     name = models.CharField(max_length=150)
     email = models.EmailField(blank=True)
     website = models.URLField(blank=True)
+
+    logo = models.ImageField(
+        upload_to='organizers/',
+        blank=True,
+        null=True
+    )
 
     class Meta:
         ordering = ["name"]
@@ -166,6 +178,11 @@ class Event(models.Model):
     location = models.CharField(max_length=200, blank=True)
     is_online = models.BooleanField(default=True)
     website = models.URLField(blank=True)
+    image = models.ImageField(
+        upload_to='events/',
+        blank=True,
+        null=True
+    )
     
     class Meta:
         ordering = ["start_date"]

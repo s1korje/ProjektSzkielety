@@ -160,6 +160,7 @@ class EventForm(forms.ModelForm):
             "location",
             "is_online",
             "website",
+            "image",
         ]
 
         labels = {
@@ -175,6 +176,7 @@ class EventForm(forms.ModelForm):
             "location": "Lokalizacja",
             "is_online": "Wydarzenie online",
             "website": "Strona internetowa",
+            "image": "Logo",
         }
 
         widgets = {
@@ -224,6 +226,9 @@ class EventForm(forms.ModelForm):
             "website": forms.URLInput(attrs={
                 "class": "form-control",
             }),
+            "image": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -264,7 +269,7 @@ class EventForm(forms.ModelForm):
 class GameForm(forms.ModelForm):
     class Meta:
         model = Game
-        fields = ["name", "genre", "description"]
+        fields = ["name", "genre", "description" , "logo"]
         widgets = {
             "name": forms.TextInput(attrs={
                 "class": "form-control",
@@ -276,18 +281,22 @@ class GameForm(forms.ModelForm):
                 "class": "form-control",
                 "rows": 4,
             }),
+            "logo": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+            }),
         }
         labels = {
             "name": "Nazwa gry",
             "genre": "Gatunek",
             "description": "Opis gry",
+            "logo": "Logo",
         }
 
 
 class OrganizerForm(forms.ModelForm):
     class Meta:
         model = Organizer
-        fields = ["name", "email", "website"]
+        fields = ["name", "email", "website", "logo"]
         widgets = {
             "name": forms.TextInput(attrs={
                 "class": "form-control",
@@ -298,15 +307,69 @@ class OrganizerForm(forms.ModelForm):
             "website": forms.URLInput(attrs={
                 "class": "form-control",
             }),
+            "logo": forms.ClearableFileInput(attrs={
+            "class": "form-control",
+            }),
         }
         labels = {
             "name": "Nazwa organizatora",
             "email": "Adres e-mail",
             "website": "Strona internetowa",
+            "logo": "Logo",
         }
 
 
 class TeamForm(forms.ModelForm):
+
+    class Meta:
+        model = Team
+
+        fields = [
+            "name",
+            "tag",
+            "game",
+            "description",
+            "country",
+            "website",
+            "logo",
+        ]
+
+        labels = {
+            "name": "Nazwa drużyny",
+            "tag": "Tag drużyny",
+            "game": "Gra",
+            "description": "Opis drużyny",
+            "country": "Kraj",
+            "website": "Strona internetowa",
+            "logo": "Logo drużyny",
+        }
+
+        widgets = {
+            "name": forms.TextInput(attrs={
+                "class": "form-control",
+            }),
+            "tag": forms.TextInput(attrs={
+                "class": "form-control",
+            }),
+            "game": forms.Select(attrs={
+                "class": "form-select",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": "Opisz drużynę...",
+            }),
+            "country": forms.TextInput(attrs={
+                "class": "form-control",
+            }),
+            "website": forms.URLInput(attrs={
+                "class": "form-control",
+            }),
+            "logo": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+            }),
+        }
+
     class Meta:
         model = Team
         fields = [
@@ -332,16 +395,3 @@ class TeamForm(forms.ModelForm):
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-control"
 
-
-def __init__(self, *args, **kwargs):
-    super().__init__(*args, **kwargs)
-
-    date_format = "%Y-%m-%dT%H:%M"
-
-    self.fields["start_date"].input_formats = [date_format]
-    self.fields["end_date"].input_formats = [date_format]
-
-    for field in self.fields.values():
-        field.widget.attrs.update({
-            'class': 'form-control'
-        })

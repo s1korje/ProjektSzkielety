@@ -1,107 +1,334 @@
+
 {% extends 'core/base.html' %}
 
-{% block title %}Strona główna{% endblock %}
+{% block title %}Strona główna | Planer e-sportowy{% endblock %}
 
 {% block content %}
 
 <div class="container py-4">
 
-    <div class="p-4 p-md-5 mb-4 bg-light rounded-3">
+    <div class="p-4 p-md-5 mb-5 bg-light rounded-3">
         <div class="container-fluid py-3">
 
             <h1 class="display-5 fw-bold">
                 Planer wydarzeń e-sportowych
             </h1>
 
-            <p class="col-md-8 fs-5">
-                Przeglądaj wydarzenia e-sportowe, poznawaj turnieje
-                i zarządzaj swoją bazą wydarzeń.
+            <p class="col-md-8 fs-5 text-muted">
+                Odkrywaj nadchodzące turnieje, śledź wydarzenia
+                e-sportowe i znajdź interesujące rozgrywki.
             </p>
 
             <a href="{% url 'event_list' %}"
-               class="btn btn-primary btn-lg w-20 w-sm-auto">
-                Przeglądaj wydarzenia
+               class="btn btn-primary">
+                Przeglądaj wszystkie wydarzenia
             </a>
 
         </div>
     </div>
 
-    <h2 class="mb-3">Co chcesz zrobić?</h2>
+    <div class="mb-3">
 
-    <div class="row g-4">
-        <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
+        <h2 class="fw-bold mb-1">Nadchodzące wydarzenia</h2>
 
-                    <h5 class="card-title">Wydarzenia</h5>
+        <p class="text-muted mb-0">
+            Sprawdź, co wkrótce będzie się działo w świecie e-sportu.
+        </p>
 
-                    <p class="card-text">
-                        Zobacz listę wydarzeń e-sportowych
-                        i sprawdź ich szczegóły.
-                    </p>
+    </div>
 
-                    <div class="d-grid d-sm-flex gap-2 mt-auto">
+    {% if upcoming_events %}
 
-                        <a href="{% url 'event_list' %}"
-                           class="btn btn-primary flex-fill">
-                            Zobacz wydarzenia
-                        </a>
+        <div class="events-carousel">
 
-                        {% if user.is_authenticated and user.is_staff %}
-                            <a href="{% url 'event_create' %}"
-                               class="btn btn-outline-primary flex-fill">
-                                Dodaj wydarzenie
-                            </a>
-                        {% endif %}
+            <button type="button"
+                    class="carousel-arrow arrow-left"
+                    id="scrollLeft"
+                    aria-label="Przewiń w lewo">
+                &lt;
+            </button>
 
-                    </div>
+            <div class="events-wrapper">
+
+                <div class="events-track" id="eventsTrack">
+
+                    {% for event in upcoming_events %}
+
+                        <div class="event-slide">
+
+                            <div class="card h-100 shadow-sm border-0 rounded-4 event-card">
+
+                                <img src="/media/events/esports-placeholder.jpg"
+                                    class="card-img-top event-image"
+                                    alt="Wydarzenie e-sportowe">
+
+                                <div class="card-body d-flex flex-column">
+
+                                    <h5 class="card-title fw-bold">
+                                        {{ event.title }}
+                                    </h5>
+
+                                    <p class="text-muted small mb-2">
+                                        {{ event.game.name }}
+                                    </p>
+
+                                    <p class="card-text small mb-2">
+                                        <strong>Data:</strong>
+                                        {{ event.start_date|date:"d.m.Y, H:i" }}
+                                    </p>
+
+                                    <p class="card-text small mb-3">
+                                        <strong>Miejsce:</strong>
+                                        {% if event.is_online %}
+                                            Wydarzenie online
+                                        {% elif event.location %}
+                                            {{ event.location }}
+                                        {% else %}
+                                            Nie podano
+                                        {% endif %}
+                                    </p>
+
+                                    <div class="mt-auto">
+
+                                        <a href="{% url 'event_detail' event.pk %}"
+                                           class="btn btn-outline-primary w-100">
+                                            Zobacz szczegóły
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
 
                 </div>
+
             </div>
+
+            <button type="button"
+                    class="carousel-arrow arrow-right"
+                    id="scrollRight"
+                    aria-label="Przewiń w prawo">
+                &gt;
+            </button>
+
         </div>
 
-        {% if user.is_authenticated and user.is_staff %}
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body d-flex flex-column">
+    {% else %}
 
-                        <h5 class="card-title">Gry</h5>
+        <div class="alert alert-light border text-center py-5">
 
-                        <p class="card-text">
-                            Dodawaj gry, które będą dostępne
-                            w formularzu wydarzeń.
-                        </p>
+            <h5 class="fw-semibold">
+                Brak nadchodzących wydarzeń
+            </h5>
 
-                        <div class="d-grid mt-auto">
-                            <a href="{% url 'game_create' %}"
-                               class="btn btn-success">
-                                Dodaj grę
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body d-flex flex-column">
+            <p class="text-muted mb-0">
+                W tej chwili nie ma zaplanowanych wydarzeń e-sportowych.
+            </p>
 
-                        <h5 class="card-title">Organizatorzy</h5>
+        </div>
 
-                        <p class="card-text">
-                            Dodawaj organizatorów turniejów
-                            i innych wydarzeń.
-                        </p>
+    {% endif %}
 
-                        <div class="d-grid mt-auto">
-                            <a href="{% url 'organizer_create' %}"
-                               class="btn btn-success">
-                                Dodaj organizatora
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-    </div>
 </div>
+
+<style>
+
+    .events-carousel {
+        position: relative;
+        width: 100%;
+    }
+
+    .events-wrapper {
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .events-track {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        cursor: grab;
+        padding: 5px 2px 20px;
+        user-select: none;
+    }
+
+    .events-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .events-track.dragging {
+        cursor: grabbing;
+        scroll-behavior: auto;
+    }
+
+    .event-slide {
+        flex: 0 0 calc(33.333% - 14px);
+        min-width: 260px;
+    }
+
+    .event-card {
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .event-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10) !important;
+    }
+
+    .event-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        pointer-events: none;
+    }
+
+    .carousel-arrow {
+        position: absolute;
+        top: 50%;
+        z-index: 5;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #495057;
+        font-size: 42px;
+        font-weight: 300;
+        line-height: 1;
+        padding: 5px;
+        cursor: pointer;
+        transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .arrow-left {
+        left: -45px;
+    }
+
+    .arrow-right {
+        right: -45px;
+    }
+
+    .carousel-arrow:hover {
+        color: #212529;
+        transform: translateY(-50%) scale(1.15);
+    }
+
+    .carousel-arrow:focus-visible {
+        outline: 2px solid #6c757d;
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+
+    @media (max-width: 768px) {
+
+        .event-slide {
+            flex: 0 0 80%;
+        }
+
+    }
+
+    @media (max-width: 480px) {
+
+        .event-slide {
+            flex: 0 0 90%;
+        }
+
+        .arrow-left {
+            left: -20px;
+        }
+
+        .arrow-right {
+            right: -20px;
+        }
+
+        .carousel-arrow {
+            font-size: 30px;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+
+    const track = document.getElementById('eventsTrack');
+
+    if (track) {
+
+        const leftButton = document.getElementById('scrollLeft');
+        const rightButton = document.getElementById('scrollRight');
+
+        leftButton.addEventListener('click', () => {
+
+            track.scrollBy({
+                left: -350,
+                behavior: 'smooth'
+            });
+
+        });
+
+        rightButton.addEventListener('click', () => {
+
+            track.scrollBy({
+                left: 350,
+                behavior: 'smooth'
+            });
+
+        });
+
+        let isDragging = false;
+        let startX = 0;
+        let scrollStart = 0;
+
+        track.addEventListener('mousedown', (e) => {
+
+            if (e.button !== 0) return;
+
+            isDragging = true;
+            startX = e.pageX;
+            scrollStart = track.scrollLeft;
+
+            track.classList.add('dragging');
+
+        });
+
+        window.addEventListener('mouseup', () => {
+
+            isDragging = false;
+            track.classList.remove('dragging');
+
+        });
+
+        track.addEventListener('mouseleave', () => {
+
+            isDragging = false;
+            track.classList.remove('dragging');
+
+        });
+
+        track.addEventListener('mousemove', (e) => {
+
+            if (!isDragging) return;
+
+            e.preventDefault();
+
+            const distance = e.pageX - startX;
+            track.scrollLeft = scrollStart - distance;
+
+        });
+
+    }
+
+</script>
+
 {% endblock %}

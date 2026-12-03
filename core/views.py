@@ -9,6 +9,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q, Count
 from django.db.models.deletion import ProtectedError
 from django.http import JsonResponse
+from django.utils import timezone
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
@@ -20,7 +21,7 @@ from .forms import (
     OrganizerForm,
     TeamForm,
 )
-from .models import Profile, Event, PlannedEvent, Team, Organizer
+from .models import Profile, Event, PlannedEvent, Team, Organizer, Game
 
 
 class CustomLoginView(LoginView):
@@ -29,9 +30,21 @@ class CustomLoginView(LoginView):
 
 
 def home(request):
+    upcoming_events = Event.objects.filter(
+        start_date__gte=timezone.now()
+    ).select_related(
+        'game',
+        'organizer'
+    ).order_by('start_date')
+
     return render(request, 'core/home.html', {
-        'tytul': 'Strona główna',
-        'items': ['a', 'b', 'c'],
+        'upcoming_events': upcoming_events,
+    })
+
+def manage(request):
+    return render(request, 'core/manage/management_panel.html', {
+        'tytul': 'Panel zarządzania',
+        'items': ['a', 'b', 'c', 'd'],
     })
 
 
@@ -168,6 +181,7 @@ def event_create(request):
 
     return render(request, "events/event_form.html", {
         "form": form,
+        "page_title": "Dodaj wydarzenie",
     })
 
 
@@ -175,7 +189,7 @@ def event_create(request):
 def event_edit(request, event_id):
     event = get_object_or_404(Event, pk=event_id)
 
-    if request.method == "POST":
+    if request.method == 'POST':
         form = EventForm(
             request.POST,
             request.FILES,
@@ -186,17 +200,18 @@ def event_edit(request, event_id):
             form.save()
             messages.success(
                 request,
-                "Wydarzenie zostało zaktualizowane!"
+                'Wydarzenie zostało zaktualizowane!'
             )
-            return redirect("event_detail", event_id=event.pk)
+            return redirect('management_events')
     else:
         form = EventForm(instance=event)
 
-    return render(request, "events/event_form.html", {
-        "form": form,
-        "page_title": "Edytuj wydarzenie",
-        "event": event,
+    return render(request, 'events/event_form.html', {
+        'form': form,
+        'page_title': 'Edytuj wydarzenie',
+        'event': event,
     })
+
 
 
 @staff_member_required
@@ -242,14 +257,46 @@ def game_create(request):
     })
 
 
+def games_list(request):
+    games = Game.objects.all().order_by('name')
+
+    return render(request, 'core/games_list.html', {
+        'games': games
+    })
+
+
+@staff_member_required
+def game_edit(request, game_id):
+    game = get_object_or_404(Game, pk=game_id)
+
+    if request.method == 'POST':
+        form = GameForm(request.POST, instance=game)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Gra została zaktualizowana.')
+            return redirect('management_games')
+    else:
+        form = GameForm(instance=game)
+
+    return render(request, 'events/game_form.html', {
+        'form': form,
+        'page_title': 'Edytuj grę',
+        'game': game,
+    })
+
+
 @staff_member_required
 def organizer_create(request):
-    form = OrganizerForm(request.POST or None)
+    if request.method == "POST":
+        form = OrganizerForm(request.POST, request.FILES)
 
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Organizator został dodany.")
-        return redirect("organizer_list")
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Organizator został dodany.")
+            return redirect("organizer_list")
+    else:
+        form = OrganizerForm()
 
     return render(request, "events/organizer_form.html", {
         "form": form,
@@ -300,6 +347,30 @@ def organizer_delete(request, organizer_id):
         ),
     })
 
+
+@staff_member_required
+def organizer_edit(request, organizer_id):
+    organizer = get_object_or_404(Organizer, pk=organizer_id)
+
+    if request.method == 'POST':
+        form = OrganizerForm(
+            request.POST,
+            request.FILES,
+            instance=organizer,
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Organizator został zaktualizowany.')
+            return redirect('management_organizers')
+    else:
+        form = OrganizerForm(instance=organizer)
+
+    return render(request, 'events/organizer_form.html', {
+        'form': form,
+        'page_title': 'Edytuj organizatora',
+        'organizer': organizer,
+    })
 
 @login_required
 @require_POST
@@ -370,7 +441,7 @@ def team_create(request):
     else:
         form = TeamForm()
 
-    return render(request, "core/team_create.html", {
+    return render(request, "core/team_form.html", {
         "form": form,
     })
 
@@ -430,4 +501,217 @@ def team_delete(request, team_id):
             "Drużyna zostanie odłączona od wydarzeń, "
             "do których była przypisana. Same wydarzenia pozostaną."
         ),
+    })
+
+@staff_member_required
+def team_edit(request, team_id):
+    team = get_object_or_404(Team, pk=team_id)
+
+    if request.method == 'POST':
+        form = TeamForm(
+            request.POST,
+            request.FILES,
+            instance=team,
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Drużyna została zaktualizowana.')
+            return redirect('management_teams')
+    else:
+        form = TeamForm(instance=team)
+
+    return render(request, 'core/team_form.html', {
+        'form': form,
+        'page_title': 'Edytuj drużynę',
+        'team': team,
+    })
+
+
+@staff_member_required
+def management_events(request):
+    events = Event.objects.select_related(
+        'game',
+        'organizer'
+    ).order_by('-start_date')
+
+    rows = []
+
+    for event in events:
+        rows.append({
+            'id': event.pk,
+            'edit_url': reverse(
+                'event_edit',
+                kwargs={'event_id': event.pk}
+            ),
+            'cells': [
+                event.title,
+                event.game.name,
+                event.organizer.name if event.organizer else '—',
+                event.start_date.strftime('%d.%m.%Y %H:%M') if event.start_date else '—',
+                event.get_status_display(),
+            ]
+        })
+
+    return render(request, 'core/manage/management_list.html', {
+        'page_title': 'Zarządzanie wydarzeniami',
+        'page_description': 'Lista wszystkich wydarzeń zapisanych w systemie.',
+        'headers': ['Nazwa wydarzenia', 'Gra', 'Organizator', 'Data rozpoczęcia', 'Status'],
+        'rows': rows,
+        'delete_model_name': 'events',
+    })
+
+
+@staff_member_required
+def management_games(request):
+    games = Game.objects.all().order_by('name')
+
+    rows = []
+
+    for game in games:
+        rows.append({
+            'id': game.pk,
+            'edit_url': reverse(
+                'game_edit',
+                kwargs={'game_id': game.pk}
+            ),
+            'cells': [
+                game.name,
+                game.genre or '—',
+                game.description or '—',
+            ]
+        })
+
+    return render(request, 'core/manage/management_list.html', {
+        'page_title': 'Zarządzanie grami',
+        'page_description': 'Lista wszystkich gier zapisanych w systemie.',
+        'headers': ['Nazwa gry', 'Gatunek', 'Opis'],
+        'rows': rows,
+        'delete_model_name': 'games',
+    })
+
+
+@staff_member_required
+def management_teams(request):
+    teams = Team.objects.select_related('game').order_by('name')
+
+    rows = []
+
+    for team in teams:
+        rows.append({
+            'id': team.pk,
+            'edit_url': reverse(
+                'team_edit',
+                kwargs={'team_id': team.pk}
+            ),
+            'cells': [
+                team.name,
+                team.tag or '—',
+                team.game.name,
+                team.country or '—',
+                team.website or '—',
+            ]
+        })
+
+    return render(request, 'core/manage/management_list.html', {
+        'page_title': 'Zarządzanie drużynami',
+        'page_description': 'Lista wszystkich drużyn zapisanych w systemie.',
+        'headers': ['Nazwa drużyny', 'Tag', 'Gra', 'Kraj', 'Strona internetowa'],
+        'rows': rows,
+        'delete_model_name': 'teams',
+    })
+
+
+@staff_member_required
+def management_organizers(request):
+    organizers = Organizer.objects.all().order_by('name')
+
+    rows = []
+
+    for organizer in organizers:
+        rows.append({
+            'id': organizer.pk,
+            'edit_url': reverse(
+                'organizer_edit',
+                kwargs={'organizer_id': organizer.pk}
+            ),
+            'cells': [
+                organizer.name,
+                organizer.email or '—',
+                organizer.website or '—',
+            ]
+        })
+
+    return render(request, 'core/manage/management_list.html', {
+        'page_title': 'Zarządzanie organizatorami',
+        'page_description': 'Lista wszystkich organizatorów zapisanych w systemie.',
+        'headers': ['Nazwa organizatora', 'Adres e-mail', 'Strona internetowa'],
+        'rows': rows,
+        'delete_model_name': 'organizers',
+    })
+
+
+@staff_member_required
+@require_POST
+def management_confirm_delete(request, model_name):
+    models = {
+        'events': (Event, 'wydarzeń', 'management_events'),
+        'games': (Game, 'gier', 'management_games'),
+        'teams': (Team, 'drużyn', 'management_teams'),
+        'organizers': (Organizer, 'organizatorów', 'management_organizers'),
+    }
+
+    if model_name not in models:
+        return redirect('manage')
+
+    model, object_name, redirect_name = models[model_name]
+
+    selected_ids = request.POST.getlist('selected_ids')
+
+    if not selected_ids:
+        messages.warning(request, 'Nie zaznaczono żadnych rekordów.')
+        return redirect(redirect_name)
+
+    objects = model.objects.filter(pk__in=selected_ids)
+
+    if request.POST.get('confirm') == 'yes':
+        deleted_count = 0
+        protected_count = 0
+
+        for obj in objects:
+            try:
+                obj.delete()
+                deleted_count += 1
+            except ProtectedError:
+                protected_count += 1
+
+        if deleted_count:
+            messages.success(
+                request,
+                f'Usunięto {deleted_count} {object_name}.'
+            )
+
+        if protected_count:
+            messages.error(
+                request,
+                f'Nie udało się usunąć {protected_count} {object_name}, '
+                'ponieważ są powiązane z innymi rekordami.'
+            )
+
+        return redirect(redirect_name)
+
+    if not objects.exists():
+        messages.warning(request, 'Wybrane rekordy już nie istnieją.')
+        return redirect(redirect_name)
+
+    return render(request, 'core/confirm_delete.html', {
+        'objects': objects,
+        'object_name': object_name,
+        'cancel_url': reverse(redirect_name),
+        'warning': (
+            'Wybrane rekordy zostaną trwale usunięte. '
+            'Tej operacji nie można cofnąć.'
+        ),
+        'bulk_delete': True,
+        'selected_ids': list(objects.values_list('pk', flat=True)),
     })

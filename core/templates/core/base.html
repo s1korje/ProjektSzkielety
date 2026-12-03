@@ -31,7 +31,7 @@
         >
             <span class="navbar-toggler-icon"></span>
         </button>
-
+    
         <div class="collapse navbar-collapse" id="mainNavbar">
             <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item dropdown hover-dropdown">
@@ -78,6 +78,13 @@
                         </li>
                     </ul>
                 </li>
+
+                {% if user.is_authenticated and user.is_staff %}
+                    <a href="{% url 'manage' %}"
+                    class="btn btn-outline-light btn-sm">
+                        Zarządzaj
+                    </a>
+                {% endif %}
                 {% if user.is_authenticated %}
 
                     <li class="nav-item dropdown hover-dropdown">

@@ -1,0 +1,210 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">{{ page_title }}</h2>
+            <p class="text-muted mb-0">{{ page_description }}</p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'manage' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Powrót
+            </a>
+
+            <button type="button" id="deleteModeButton" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>
+                Tryb usuwania
+            </button>
+
+            <button
+                type="submit"
+                form="deleteForm"
+                id="deleteSelectedButton"
+                class="btn btn-danger d-none"
+                disabled
+            >
+                Usuń zaznaczone <span id="buttonCount"></span>
+            </button>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <form
+            method="POST"
+            action="{% url 'management_confirm_delete' delete_model_name %}"
+            id="deleteForm"
+        >
+            {% csrf_token %}
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="delete-column d-none ps-4" style="width: 50px;">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    id="selectAll"
+                                    aria-label="Zaznacz wszystkie"
+                                >
+                            </th>
+
+                            <th style="width: 80px;">ID</th>
+
+                            {% for header in headers %}
+                                <th>{{ header }}</th>
+                            {% endfor %}
+
+                            <th class="text-end pe-4" style="width: 120px;">Akcje</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td class="delete-column d-none ps-4">
+                                    <input
+                                        type="checkbox"
+                                        class="form-check-input row-checkbox"
+                                        name="selected_ids"
+                                        value="{{ row.id }}"
+                                    >
+                                </td>
+
+                                <td class="text-muted">{{ row.id }}</td>
+
+                                {% for cell in row.cells %}
+                                    <td>{{ cell }}</td>
+                                {% endfor %}
+
+                                <td class="text-end pe-4">
+                                    <a
+                                        href="{{ row.edit_url }}"
+                                        class="btn btn-sm btn-outline-primary"
+                                    >
+                                        <i class="bi bi-pencil-square me-1"></i>
+                                        Edytuj
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td
+                                    colspan="{{ headers|length|add:2 }}"
+                                    class="text-center text-muted py-5"
+                                >
+                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                    Brak rekordów do wyświetlenia.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </form>
+    </div>
+
+    <div id="selectedCount" class="text-muted mt-3 d-none">
+        Zaznaczono rekordów: <strong id="count">0</strong>
+    </div>
+
+</div>
+
+<script>
+    const deleteModeButton = document.getElementById('deleteModeButton');
+    const deleteSelectedButton = document.getElementById('deleteSelectedButton');
+    const deleteColumns = document.querySelectorAll('.delete-column');
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    const selectedCount = document.getElementById('selectedCount');
+    const count = document.getElementById('count');
+    const buttonCount = document.getElementById('buttonCount');
+    const deleteForm = document.getElementById('deleteForm');
+
+    let deleteMode = false;
+
+    function updateCount() {
+        const checked = document.querySelectorAll('.row-checkbox:checked').length;
+
+        count.textContent = checked;
+        buttonCount.textContent = checked > 0 ? `(${checked})` : '';
+
+        deleteSelectedButton.disabled = checked === 0;
+
+        selectAll.checked = checkboxes.length > 0 && checked === checkboxes.length;
+        selectAll.indeterminate = checked > 0 && checked < checkboxes.length;
+    }
+
+    deleteModeButton.addEventListener('click', function () {
+        deleteMode = !deleteMode;
+
+        deleteColumns.forEach(column => {
+            column.classList.toggle('d-none', !deleteMode);
+        });
+
+        deleteSelectedButton.classList.toggle('d-none', !deleteMode);
+        selectedCount.classList.toggle('d-none', !deleteMode);
+
+        if (deleteMode) {
+            deleteModeButton.innerHTML = '<i class="bi bi-x-lg me-1"></i> Anuluj';
+            deleteModeButton.classList.remove('btn-outline-danger');
+            deleteModeButton.classList.add('btn-outline-secondary');
+        } else {
+            deleteModeButton.innerHTML = '<i class="bi bi-trash me-1"></i> Tryb usuwania';
+            deleteModeButton.classList.remove('btn-outline-secondary');
+            deleteModeButton.classList.add('btn-outline-danger');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+
+            selectAll.checked = false;
+            selectAll.indeterminate = false;
+        }
+
+        updateCount();
+    });
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateCount);
+    });
+
+    selectAll.addEventListener('change', function () {
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = selectAll.checked;
+        });
+
+        updateCount();
+    });
+
+    deleteForm.addEventListener('submit', function (event) {
+        const checked = document.querySelectorAll('.row-checkbox:checked').length;
+
+        if (checked === 0) {
+            event.preventDefault();
+            return;
+        }
+
+        if (!confirm(`Czy na pewno chcesz przejść do potwierdzenia usunięcia ${checked} rekordów?`)) {
+            event.preventDefault();
+        }
+    });
+
+    updateCount();
+</script>
+{% endblock %}

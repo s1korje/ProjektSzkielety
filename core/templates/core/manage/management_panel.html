@@ -1,0 +1,247 @@
+
+{% extends 'core/base.html' %}
+
+{% block title %}Panel zarządzania | Planer e-sportowy{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="p-4 p-md-5 mb-4 bg-light rounded-3">
+        <div class="container-fluid py-3">
+
+            <h1 class="display-5 fw-bold">
+                Panel zarządzania
+            </h1>
+
+            <p class="col-md-8 fs-5 text-muted">
+                Zarządzaj wydarzeniami e-sportowymi, grami,
+                organizatorami oraz drużynami.
+            </p>
+
+        </div>
+    </div>
+
+    <h2 class="mb-3">Zarządzanie wydarzeniami</h2>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title fw-bold">
+                        Dodawanie wydarzeń
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Dodawaj nowe wydarzenia e-sportowe.
+                        Uzupełnij ich nazwę, opis, grę, organizatora
+                        oraz pozostałe informacje.
+                    </p>
+
+                    <div class="d-grid mt-auto">
+                        <a href="{% url 'event_create' %}" class="btn btn-success">
+                            Dodaj wydarzenie
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title fw-bold">
+                        Przeglądanie wydarzeń
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Wyświetl listę wszystkich wydarzeń.
+                        Przeglądaj ich informacje i wybieraj rekordy
+                        do późniejszej edycji lub usunięcia.
+                    </p>
+
+                    <div class="d-grid mt-auto">
+                        <a href="{% url 'management_events' %}"
+                           class="btn btn-outline-primary">
+                            Przeglądaj wydarzenia
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h2 class="mb-3">Zarządzanie grami</h2>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title fw-bold">
+                        Dodawanie gier
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Dodawaj nowe gry do bazy danych.
+                        Uzupełnij ich nazwy, gatunki, opisy
+                        oraz logotypy.
+                    </p>
+
+                    <div class="d-grid mt-auto">
+                        <a href="{% url 'game_create' %}" class="btn btn-success">
+                            Dodaj grę
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title fw-bold">
+                        Przeglądanie gier
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Wyświetl listę wszystkich gier.
+                        Przeglądaj ich nazwy, gatunki, opisy
+                        oraz pozostałe informacje.
+                    </p>
+
+                    <div class="d-grid mt-auto">
+                        <a href="{% url 'management_games' %}"
+                           class="btn btn-outline-primary">
+                            Przeglądaj gry
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h2 class="mb-3">Zarządzanie organizatorami</h2>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title fw-bold">
+                        Dodawanie organizatorów
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Dodawaj nowych organizatorów turniejów
+                        i innych wydarzeń. Uzupełnij ich dane kontaktowe
+                        oraz logo.
+                    </p>
+
+                    <div class="d-grid mt-auto">
+                        <a href="{% url 'organizer_create' %}" class="btn btn-success">
+                            Dodaj organizatora
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title fw-bold">
+                        Przeglądanie organizatorów
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Wyświetl listę wszystkich organizatorów.
+                        Przeglądaj ich nazwy, adresy e-mail,
+                        strony internetowe oraz logotypy.
+                    </p>
+
+                    <div class="d-grid mt-auto">
+                        <a href="{% url 'management_organizers' %}"
+                           class="btn btn-outline-primary">
+                            Przeglądaj organizatorów
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h2 class="mb-3">Zarządzanie drużynami</h2>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title fw-bold">
+                        Dodawanie drużyn
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Dodaj nową drużynę do bazy. Uzupełnij jej nazwę,
+                        tag, grę, kraj, opis oraz logo.
+                    </p>
+
+                    <div class="d-grid mt-auto">
+                        <a href="{% url 'team_create' %}"
+                           class="btn btn-success">
+                            Dodaj drużynę
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="card-title fw-bold">
+                        Przeglądanie drużyn
+                    </h5>
+
+                    <p class="card-text text-muted">
+                        Wyświetl listę wszystkich drużyn.
+                        Przeglądaj ich nazwy, tagi, przypisane gry,
+                        kraje oraz pozostałe informacje.
+                    </p>
+
+                    <div class="d-grid mt-auto">
+                        <a href="{% url 'management_teams' %}"
+                           class="btn btn-outline-primary">
+                            Przeglądaj drużyny
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

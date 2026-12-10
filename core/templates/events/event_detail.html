@@ -105,6 +105,8 @@
         </div>
     </div>
 
+    <!-- Drużyny -->
+
     <div class="card shadow-sm mb-4">
         <div class="card-body">
 
@@ -166,6 +168,94 @@
                 {% endfor %}
 
             </div>
+
+        </div>
+    </div>
+
+    <!-- Komentarze -->
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h3 class="h4 mb-4">
+                Komentarze
+                <span class="badge bg-secondary">{{ comments.count }}</span>
+            </h3>
+
+            <form method="post"
+                  action="{% url 'comment_create' event.id %}"
+                  class="mb-4">
+
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="comment-content" class="form-label">
+                        Dodaj komentarz
+                    </label>
+
+                    <textarea
+                        name="content"
+                        id="comment-content"
+                        class="form-control"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Napisz, co sądzisz o tym wydarzeniu..."
+                        required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Dodaj komentarz
+                </button>
+
+            </form>
+
+            <hr>
+
+            {% for comment in comments %}
+
+                <div class="border rounded-3 p-3 mb-3">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                        <div>
+                            <strong>{{ comment.user.username }}</strong>
+
+                            <div class="text-muted small">
+                                {{ comment.created_at|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+
+                        {% if user == comment.user or user.is_staff %}
+                            <form method="post"
+                                  action="{% url 'comment_delete' event.id comment.id %}"
+                                  onsubmit="return confirm('Czy na pewno chcesz usunąć ten komentarz?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+                                    Usuń
+                                </button>
+
+                            </form>
+                        {% endif %}
+
+                    </div>
+
+                    <p class="mb-0 mt-3">
+                        {{ comment.content|linebreaksbr }}
+                    </p>
+
+                </div>
+
+            {% empty %}
+
+                <p class="text-muted mb-0">
+                    Nie ma jeszcze żadnych komentarzy.
+                    Bądź pierwszą osobą, która skomentuje to wydarzenie!
+                </p>
+
+            {% endfor %}
 
         </div>
     </div>

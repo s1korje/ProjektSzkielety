@@ -21,7 +21,7 @@ from .forms import (
     OrganizerForm,
     TeamForm,
 )
-from .models import Profile, Event, PlannedEvent, Team, Organizer, Game
+from .models import Profile, Event, PlannedEvent, Team, Organizer, Game, Comment
 
 
 class CustomLoginView(LoginView):
@@ -151,6 +151,7 @@ def event_list(request):
     })
 
 
+
 @login_required
 def event_detail(request, event_id):
     event = get_object_or_404(
@@ -162,9 +163,13 @@ def event_detail(request, event_id):
         pk=event_id,
     )
 
+    comments = event.comments.select_related("user").all()
+
     return render(request, "events/event_detail.html", {
         "event": event,
+        "comments": comments,
     })
+
 
 
 @staff_member_required
@@ -715,3 +720,46 @@ def management_confirm_delete(request, model_name):
         'bulk_delete': True,
         'selected_ids': list(objects.values_list('pk', flat=True)),
     })
+
+
+@login_required
+@require_POST
+def comment_create(request, event_id):
+    event = get_object_or_404(Event, pk=event_id)
+    content = request.POST.get("content", "").strip()
+
+    if not content:
+        messages.error(request, "Komentarz nie może być pusty.")
+    elif len(content) > 2000:
+        messages.error(request, "Komentarz może mieć maksymalnie 2000 znaków.")
+    else:
+        Comment.objects.create(
+            event=event,
+            user=request.user,
+            content=content,
+        )
+        messages.success(request, "Komentarz został dodany.")
+
+    return redirect("event_detail", event_id=event.id)
+
+
+@login_required
+@require_POST
+def comment_delete(request, event_id, comment_id):
+    event = get_object_or_404(Event, pk=event_id)
+    comment = get_object_or_404(
+        Comment,
+        pk=comment_id,
+        event=event,
+    )
+
+    if comment.user != request.user and not request.user.is_staff:
+        messages.error(
+            request,
+            "Nie masz uprawnień do usunięcia tego komentarza."
+        )
+    else:
+        comment.delete()
+        messages.success(request, "Komentarz został usunięty.")
+
+    return redirect("event_detail", event_id=event.id)

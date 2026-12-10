@@ -105,6 +105,8 @@
         </div>
     </div>
 
+    <!-- Drużyny -->
+
     <div class="card shadow-sm mb-4">
         <div class="card-body">
 
@@ -170,6 +172,53 @@
         </div>
     </div>
 
+    
+<!-- Komentarze -->
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+
+        <h3 class="h4 mb-4">
+            Komentarze
+            <span class="badge bg-secondary">{{ comment_count }}</span>
+        </h3>
+
+        <form method="post"
+              action="{% url 'comment_create' event.id %}"
+              class="mb-4">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="comment-content" class="form-label">
+                    Dodaj komentarz
+                </label>
+                <textarea
+                    name="content"
+                    id="comment-content"
+                    class="form-control"
+                    rows="3"
+                    maxlength="2000"
+                    placeholder="Napisz, co sądzisz o tym wydarzeniu..."
+                    required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Dodaj komentarz
+            </button>
+        </form>
+
+        <hr>
+
+        {% for comment in comments %}
+            {% include "events/_comment.html" with comment=comment %}
+        {% empty %}
+            <p class="text-muted mb-0">
+                Nie ma jeszcze żadnych komentarzy.
+                Bądź pierwszą osobą, która skomentuje to wydarzenie!
+            </p>
+        {% endfor %}
+
+    </div>
 </div>
 
 {% endblock %}

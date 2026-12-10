@@ -6,12 +6,13 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Prefetch
 from django.db.models.deletion import ProtectedError
 from django.http import JsonResponse
 from django.utils import timezone
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
+
 
 from .forms import (
     RegisterForm,
@@ -21,7 +22,7 @@ from .forms import (
     OrganizerForm,
     TeamForm,
 )
-from .models import Profile, Event, PlannedEvent, Team, Organizer, Game
+from .models import Profile, Event, PlannedEvent, Team, Organizer, Game, Comment
 
 
 class CustomLoginView(LoginView):
@@ -151,6 +152,8 @@ def event_list(request):
     })
 
 
+
+
 @login_required
 def event_detail(request, event_id):
     event = get_object_or_404(
@@ -162,8 +165,29 @@ def event_detail(request, event_id):
         pk=event_id,
     )
 
+    # Pobieramy wszystkie komentarze wydarzenia jednym zapytaniem
+    # i budujemy z nich drzewo odpowiedzi o dowolnej głębokości.
+    all_comments = list(
+        event.comments.select_related("user").order_by("created_at")
+    )
+
+    comments_by_id = {comment.id: comment for comment in all_comments}
+
+    for comment in all_comments:
+        comment.child_comments = []
+
+    comments = []
+
+    for comment in all_comments:
+        if comment.parent_id and comment.parent_id in comments_by_id:
+            comments_by_id[comment.parent_id].child_comments.append(comment)
+        else:
+            comments.append(comment)
+
     return render(request, "events/event_detail.html", {
         "event": event,
+        "comments": comments,
+        "comment_count": len(all_comments),
     })
 
 
@@ -715,3 +739,70 @@ def management_confirm_delete(request, model_name):
         'bulk_delete': True,
         'selected_ids': list(objects.values_list('pk', flat=True)),
     })
+
+
+
+@login_required
+@require_POST
+def comment_create(request, event_id):
+    event = get_object_or_404(Event, pk=event_id)
+    content = request.POST.get("content", "").strip()
+    parent_id = request.POST.get("parent_id")
+
+    if not content:
+        messages.error(request, "Komentarz nie może być pusty.")
+        return redirect("event_detail", event_id=event.id)
+
+    if len(content) > 2000:
+        messages.error(
+            request,
+            "Komentarz może mieć maksymalnie 2000 znaków."
+        )
+        return redirect("event_detail", event_id=event.id)
+
+    parent = None
+
+    if parent_id:
+        # Odpowiedź może być dodana do dowolnego komentarza
+        # należącego do tego samego wydarzenia.
+        parent = get_object_or_404(
+            Comment,
+            pk=parent_id,
+            event=event,
+        )
+
+    Comment.objects.create(
+        event=event,
+        user=request.user,
+        parent=parent,
+        content=content,
+    )
+
+    if parent:
+        messages.success(request, "Odpowiedź została dodana.")
+    else:
+        messages.success(request, "Komentarz został dodany.")
+
+    return redirect("event_detail", event_id=event.id)
+
+
+@login_required
+@require_POST
+def comment_delete(request, event_id, comment_id):
+    event = get_object_or_404(Event, pk=event_id)
+    comment = get_object_or_404(
+        Comment,
+        pk=comment_id,
+        event=event,
+    )
+
+    if comment.user != request.user and not request.user.is_staff:
+        messages.error(
+            request,
+            "Nie masz uprawnień do usunięcia tego komentarza."
+        )
+    else:
+        comment.delete()
+        messages.success(request, "Komentarz został usunięty.")
+
+    return redirect("event_detail", event_id=event.id)

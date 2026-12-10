@@ -233,3 +233,39 @@ class PlannedEvent(models.Model):
     def __str__(self):
         return f"{self.user} - {self.event}"
 
+
+
+
+class Comment(models.Model):
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.CASCADE,
+        related_name="comments",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="event_comments",
+    )
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="replies",
+        verbose_name="Komentarz nadrzędny",
+    )
+    content = models.TextField(
+        max_length=2000,
+        verbose_name="Treść komentarza",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "Komentarz"
+        verbose_name_plural = "Komentarze"
+
+    def __str__(self):
+        return f"Komentarz użytkownika {self.user} – {self.event}"
+

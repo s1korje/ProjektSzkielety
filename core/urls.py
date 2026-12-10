@@ -32,4 +32,6 @@ urlpatterns = [
     path('management/teams/', views.management_teams, name='management_teams'),
     path('management/organizers/', views.management_organizers, name='management_organizers'),
     path('management/delete/<str:model_name>/', views.management_confirm_delete, name='management_confirm_delete'),
+    path("events/<int:event_id>/comments/add/",views.comment_create,name="comment_create",),
+    path("events/<int:event_id>/comments/<int:comment_id>/delete/",views.comment_delete,name="comment_delete",),
 ]

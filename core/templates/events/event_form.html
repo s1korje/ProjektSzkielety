@@ -3,26 +3,34 @@
 {% load static %}
 
 {% block title %}
-    {{ page_title|default:"Dodaj wydarzenie" }}
+    {{ page_title|default:"Dodaj wydarzenie" }} | Planer e-sportowy
 {% endblock %}
 
 {% block content %}
+
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
+        <div class="col-12 col-md-10 col-lg-8">
 
-                    <h1 class="h3 mb-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <h2 class="fw-bold text-center mb-2">
                         {{ page_title|default:"Dodaj wydarzenie e-sportowe" }}
-                    </h1>
+                    </h2>
 
-                    <form method="post" enctype="multipart/form-data">
+                    <p class="text-muted text-center mb-4">
+                        Uzupełnij informacje o wydarzeniu.
+                    </p>
+
+                    <form method="POST" enctype="multipart/form-data">
                         {% csrf_token %}
 
                         {% if form.non_field_errors %}
                             <div class="alert alert-danger">
-                                {{ form.non_field_errors }}
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
                             </div>
                         {% endif %}
 
@@ -50,6 +58,7 @@
 
                                     <div class="form-check">
                                         {{ field }}
+
                                         <label class="form-check-label"
                                                for="{{ field.id_for_label }}">
                                             {{ field.label }}
@@ -58,12 +67,19 @@
 
                                 {% else %}
 
-                                    <label class="form-label"
+                                    <label class="form-label fw-semibold"
                                            for="{{ field.id_for_label }}">
                                         {{ field.label }}
                                     </label>
+
                                     {{ field }}
 
+                                {% endif %}
+
+                                {% if field.help_text %}
+                                    <div class="form-text">
+                                        {{ field.help_text }}
+                                    </div>
                                 {% endif %}
 
                                 {% for error in field.errors %}
@@ -75,22 +91,29 @@
                             </div>
                         {% endfor %}
 
-                        <button type="submit" class="btn btn-primary">
-                            {% if event %}
-                                Zapisz zmiany
-                            {% else %}
-                                Zapisz wydarzenie
-                            {% endif %}
-                        </button>
+                        <div class="d-flex justify-content-between gap-2 mt-4">
 
-                        <a href="{% url 'event_list' %}"
-                           class="btn btn-outline-secondary ms-2">
-                            Anuluj
-                        </a>
+                            <a href="{% url 'event_list' %}"
+                               class="btn btn-outline-secondary">
+                                Anuluj
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                {% if event %}
+                                    Zapisz zmiany
+                                {% else %}
+                                    Zapisz wydarzenie
+                                {% endif %}
+                            </button>
+
+                        </div>
+
                     </form>
 
                 </div>
             </div>
+
         </div>
     </div>
 </div>
@@ -115,12 +138,12 @@
     }
 
     .team-tile:hover {
-        border-color: var(--bs-primary);
+        border-color: #adb5bd;
     }
 
     .team-tile:has(input:checked) {
-        border-color: var(--bs-primary);
-        background-color: rgba(13, 110, 253, 0.09);
+        border-color: #6c757d;
+        background-color: rgba(108, 117, 125, 0.10);
     }
 
     .team-tile input {
@@ -136,6 +159,7 @@
         overflow-wrap: anywhere;
     }
 </style>
+
 {% endblock %}
 
 {% block extra_js %}

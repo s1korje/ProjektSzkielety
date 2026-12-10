@@ -31,50 +31,104 @@
         >
             <span class="navbar-toggler-icon"></span>
         </button>
-
+    
         <div class="collapse navbar-collapse" id="mainNavbar">
             <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                <a class="nav-link text-light"
-                   href="{% url 'event_list' %}">
-                    Wydarzenia
-                </a>
-                <a class="nav-link text-light" 
-                    href="{% url 'team_list' %}">
-                    Drużyny
-                </a>
-                
-                {% if user.is_authenticated and user.is_staff %}
-                    <a class="nav-link text-light" href="{% url 'organizer_list' %}">
-                        Organizatorzy
-                    </a>
-                    <a class="nav-link text-light" href="{% url 'game_create' %}">
-                        Dodaj grę
+                <li class="nav-item dropdown hover-dropdown">
+
+                    <a class="nav-link dropdown-toggle text-light"
+                       href="#"
+                       id="browseDropdown"
+                       role="button"
+                       aria-expanded="false">
+
+                        Przeglądaj
+
                     </a>
 
+                    <ul class="dropdown-menu dropdown-menu-dark"
+                        aria-labelledby="browseDropdown">
+
+                        <li>
+                            <a class="dropdown-item"
+                               href="{% url 'event_list' %}">
+                                Wydarzenia
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                               href="{% url 'team_list' %}">
+                                Drużyny
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                                href="{% url 'organizer_list' %}">
+                                Organizatorzy
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item"
+                                href="{% url 'games_list' %}">
+                                Gry
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                {% if user.is_authenticated and user.is_staff %}
+                    <a href="{% url 'manage' %}"
+                    class="btn btn-outline-light btn-sm">
+                        Zarządzaj
+                    </a>
                 {% endif %}
                 {% if user.is_authenticated %}
 
-                    <span class="navbar-text text-white">
-                        Witaj, <strong>{{ user.username }}</strong>!
-                    </span>
+                    <li class="nav-item dropdown hover-dropdown">
 
-                    <a class="btn btn-outline-light btn-sm"
-                       href="{% url 'profile' %}">
-                        Mój profil
-                    </a>
+                        <a class="nav-link dropdown-toggle text-light text-center"
+                        href="#"
+                        id="userDropdown"
+                        role="button"
+                        aria-expanded="false">
+                           <strong>
+                            Witaj,
+                            {% if user.first_name %}
+                                {{ user.profile.first_name }}
+                            {% else %}
+                                {{ user.username }}
+                            {% endif %}
+                        </strong>
+                        </a>
 
-                    <a class="nav-link text-light"
-                       href="{% url 'my_plan' %}">
-                        Mój plan
-                    </a>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end"
+                            aria-labelledby="userDropdown">
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'profile' %}">
+                                    Mój profil
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'my_plan' %}">
+                                    Moje wydarzenia
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
 
                     <form method="POST"
-                          action="{% url 'logout' %}"
-                          class="d-flex">
+                        action="{% url 'logout' %}"
+                        class="d-flex">
                         {% csrf_token %}
 
-                        <button type="submit"
-                                class="btn btn-danger btn-sm">
+                        <button type="submit" class="btn btn-danger btn-sm">
                             Wyloguj się
                         </button>
                     </form>
@@ -116,6 +170,40 @@
     {% block content %}
     {% endblock %}
 </main>
+<style>
+    @media (min-width: 992px) {
+        .hover-dropdown:hover > .dropdown-menu {
+            display: block;
+            margin-top: 0;
+        }
+
+        .hover-dropdown > .dropdown-toggle {
+            cursor: pointer;
+        }
+    }
+
+    .navbar .nav-link {
+        border-radius: 8px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .navbar .nav-link:hover,
+    .navbar .nav-link:focus {
+        background-color: #495057;
+        color: #fff !important;
+    }
+
+    .dropdown-menu .dropdown-item {
+        border-radius: 6px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dropdown-menu .dropdown-item:hover,
+    .dropdown-menu .dropdown-item:focus {
+        background-color: #495057;
+        color: #fff;
+    }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 {% block extra_js %}
 {% endblock %}

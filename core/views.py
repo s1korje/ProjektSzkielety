@@ -6,12 +6,13 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Prefetch
 from django.db.models.deletion import ProtectedError
 from django.http import JsonResponse
 from django.utils import timezone
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
+
 
 from .forms import (
     RegisterForm,
@@ -152,6 +153,7 @@ def event_list(request):
 
 
 
+
 @login_required
 def event_detail(request, event_id):
     event = get_object_or_404(
@@ -163,12 +165,23 @@ def event_detail(request, event_id):
         pk=event_id,
     )
 
-    comments = event.comments.select_related("user").all()
+    comments = event.comments.filter(
+        parent__isnull=True
+    ).select_related(
+        "user"
+    ).prefetch_related(
+        Prefetch(
+            "replies",
+            queryset=Comment.objects.select_related("user").order_by("created_at"),
+        )
+    )
 
     return render(request, "events/event_detail.html", {
         "event": event,
         "comments": comments,
+        "comment_count": event.comments.count(),
     })
+
 
 
 
@@ -722,25 +735,49 @@ def management_confirm_delete(request, model_name):
     })
 
 
+
 @login_required
 @require_POST
 def comment_create(request, event_id):
     event = get_object_or_404(Event, pk=event_id)
     content = request.POST.get("content", "").strip()
+    parent_id = request.POST.get("parent_id")
 
     if not content:
         messages.error(request, "Komentarz nie może być pusty.")
-    elif len(content) > 2000:
-        messages.error(request, "Komentarz może mieć maksymalnie 2000 znaków.")
-    else:
-        Comment.objects.create(
-            event=event,
-            user=request.user,
-            content=content,
+        return redirect("event_detail", event_id=event.id)
+
+    if len(content) > 2000:
+        messages.error(
+            request,
+            "Komentarz może mieć maksymalnie 2000 znaków."
         )
+        return redirect("event_detail", event_id=event.id)
+
+    parent = None
+
+    if parent_id:
+        parent = get_object_or_404(
+            Comment,
+            pk=parent_id,
+            event=event,
+            parent__isnull=True,
+        )
+
+    Comment.objects.create(
+        event=event,
+        user=request.user,
+        parent=parent,
+        content=content,
+    )
+
+    if parent:
+        messages.success(request, "Odpowiedź została dodana.")
+    else:
         messages.success(request, "Komentarz został dodany.")
 
     return redirect("event_detail", event_id=event.id)
+
 
 
 @login_required

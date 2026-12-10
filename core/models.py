@@ -234,6 +234,7 @@ class PlannedEvent(models.Model):
         return f"{self.user} - {self.event}"
 
 
+
 class Comment(models.Model):
     event = models.ForeignKey(
         Event,
@@ -245,6 +246,14 @@ class Comment(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="event_comments",
+    )
+
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="replies",
     )
 
     content = models.TextField(

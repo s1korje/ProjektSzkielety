@@ -165,24 +165,30 @@ def event_detail(request, event_id):
         pk=event_id,
     )
 
-    comments = event.comments.filter(
-        parent__isnull=True
-    ).select_related(
-        "user"
-    ).prefetch_related(
-        Prefetch(
-            "replies",
-            queryset=Comment.objects.select_related("user").order_by("created_at"),
-        )
+    # Pobieramy wszystkie komentarze wydarzenia jednym zapytaniem
+    # i budujemy z nich drzewo odpowiedzi o dowolnej głębokości.
+    all_comments = list(
+        event.comments.select_related("user").order_by("created_at")
     )
+
+    comments_by_id = {comment.id: comment for comment in all_comments}
+
+    for comment in all_comments:
+        comment.child_comments = []
+
+    comments = []
+
+    for comment in all_comments:
+        if comment.parent_id and comment.parent_id in comments_by_id:
+            comments_by_id[comment.parent_id].child_comments.append(comment)
+        else:
+            comments.append(comment)
 
     return render(request, "events/event_detail.html", {
         "event": event,
         "comments": comments,
-        "comment_count": event.comments.count(),
+        "comment_count": len(all_comments),
     })
-
-
 
 
 @staff_member_required
@@ -757,11 +763,12 @@ def comment_create(request, event_id):
     parent = None
 
     if parent_id:
+        # Odpowiedź może być dodana do dowolnego komentarza
+        # należącego do tego samego wydarzenia.
         parent = get_object_or_404(
             Comment,
             pk=parent_id,
             event=event,
-            parent__isnull=True,
         )
 
     Comment.objects.create(
@@ -777,7 +784,6 @@ def comment_create(request, event_id):
         messages.success(request, "Komentarz został dodany.")
 
     return redirect("event_detail", event_id=event.id)
-
 
 
 @login_required

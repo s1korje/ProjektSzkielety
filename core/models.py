@@ -183,6 +183,12 @@ class Event(models.Model):
         blank=True,
         null=True
     )
+    banner = models.ImageField(
+        upload_to="events/banners/",
+        blank=True,
+        null=True,
+        verbose_name="Baner wydarzenia",
+    )
     
     class Meta:
         ordering = ["start_date"]

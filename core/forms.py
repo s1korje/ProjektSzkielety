@@ -161,6 +161,7 @@ class EventForm(forms.ModelForm):
             "is_online",
             "website",
             "image",
+            "banner",
         ]
 
         labels = {
@@ -177,6 +178,7 @@ class EventForm(forms.ModelForm):
             "is_online": "Wydarzenie online",
             "website": "Strona internetowa",
             "image": "Logo",
+            "banner": "Baner",
         }
 
         widgets = {
@@ -228,6 +230,9 @@ class EventForm(forms.ModelForm):
             }),
             "image": forms.ClearableFileInput(attrs={
                 "class": "form-control",
+            }),
+            "banner": forms.ClearableFileInput(attrs={
+                            "class": "form-control",
             }),
         }
 

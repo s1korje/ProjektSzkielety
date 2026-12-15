@@ -12,7 +12,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
-
+from django.contrib.auth.models import User
 
 from .forms import (
     RegisterForm,
@@ -92,15 +92,22 @@ def user_logout(request):
     return redirect('login')
 
 
+
 @login_required
 def profile(request):
     user_profile, created = Profile.objects.get_or_create(
         user=request.user
     )
 
-    return render(request, 'core/user/profile.html', {
-        'profile': user_profile,
-    })
+    context = {
+        "profile": user_profile,
+        "is_own_profile": True,
+    }
+
+    context.update(get_profile_stats(request.user))
+
+    return render(request, "core/user/profile.html", context)
+
 
 
 @login_required
@@ -165,10 +172,9 @@ def event_detail(request, event_id):
         pk=event_id,
     )
 
-    # Pobieramy wszystkie komentarze wydarzenia jednym zapytaniem
-    # i budujemy z nich drzewo odpowiedzi o dowolnej głębokości.
+
     all_comments = list(
-        event.comments.select_related("user").order_by("created_at")
+        event.comments.select_related("user","user__profile").order_by("created_at")
     )
 
     comments_by_id = {comment.id: comment for comment in all_comments}
@@ -806,3 +812,55 @@ def comment_delete(request, event_id, comment_id):
         messages.success(request, "Komentarz został usunięty.")
 
     return redirect("event_detail", event_id=event.id)
+
+
+
+def get_profile_stats(user):
+    today = timezone.localdate()
+    registration_date = timezone.localtime(user.date_joined).date()
+
+    return {
+        "planned_events_count": PlannedEvent.objects.filter(
+            user=user
+        ).count(),
+
+        "comments_count": Comment.objects.filter(
+            user=user
+        ).count(),
+
+        "replies_count": Comment.objects.filter(
+            user=user,
+            parent__isnull=False
+        ).count(),
+
+        "days_on_platform": max(
+            (today - registration_date).days,
+            0
+        ),
+    }
+
+
+
+@login_required
+def profile_detail(request, username):
+    viewed_user = get_object_or_404(
+        User,
+        username=username
+    )
+
+    user_profile, created = Profile.objects.get_or_create(
+        user=viewed_user
+    )
+
+    context = {
+        "profile": user_profile,
+        "is_own_profile": viewed_user == request.user,
+    }
+
+    context.update(get_profile_stats(viewed_user))
+
+    return render(
+        request,
+        "core/user/profile_detail.html",
+        context
+    )

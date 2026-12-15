@@ -11,6 +11,7 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('profile/', views.profile, name='profile'),
     path('profile/edit/', views.edit_profile, name='edit_profile'),
+    path('profile/<str:username>/',views.profile_detail,name='profile_detail'),
     path("my-plan/", views.my_plan, name="my_plan"),
     path("events/<int:event_id>/add-to-plan/",views.add_to_plan,name="add_to_plan"),
     path("events/<int:event_id>/remove-from-plan/",views.remove_from_plan,name="remove_from_plan"),
@@ -34,4 +35,5 @@ urlpatterns = [
     path('management/delete/<str:model_name>/', views.management_confirm_delete, name='management_confirm_delete'),
     path("events/<int:event_id>/comments/add/",views.comment_create,name="comment_create",),
     path("events/<int:event_id>/comments/<int:comment_id>/delete/",views.comment_delete,name="comment_delete",),
+    
 ]

@@ -8,11 +8,9 @@
 <div class="container">
 
     <div class="row justify-content-center">
-
-        <div class="col-md-8 col-lg-6">
+        <div class="col-md-9 col-lg-8">
 
             <div class="card shadow-sm border-0">
-
                 <div class="card-body text-center p-4">
 
                     {% if profile.avatar %}
@@ -34,16 +32,11 @@
                     {% endif %}
 
                     <h2 class="fw-bold mb-1">
-                        {{ profile.first_name }}
-                        {{ profile.last_name }}
+                        {{ profile.first_name }} {{ profile.last_name }}
                     </h2>
 
                     <p class="text-muted mb-3">
                         @{{ profile.user.username }}
-                    </p>
-
-                    <p class="text-secondary">
-                        {{ profile.user.email }}
                     </p>
 
                     <hr>
@@ -56,9 +49,73 @@
 
                     <hr>
 
+                    <h4 class="fw-bold mb-3">Statystyki użytkownika</h4>
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-6 col-md-3">
+                            <div class="bg-light rounded-3 p-3 h-100">
+                                <div class="text-primary mb-2">
+                                    <i class="bi bi-calendar-check fs-3"></i>
+                                </div>
+                                <h3 class="fw-bold mb-1">
+                                    {{ planned_events_count }}
+                                </h3>
+                                <small class="text-muted">
+                                    Uczestnictwo w wydarzeniach
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3">
+                            <div class="bg-light rounded-3 p-3 h-100">
+                                <div class="text-primary mb-2">
+                                    <i class="bi bi-chat-dots fs-3"></i>
+                                </div>
+                                <h3 class="fw-bold mb-1">
+                                    {{ comments_count }}
+                                </h3>
+                                <small class="text-muted">
+                                    Komentarze
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3">
+                            <div class="bg-light rounded-3 p-3 h-100">
+                                <div class="text-primary mb-2">
+                                    <i class="bi bi-reply fs-3"></i>
+                                </div>
+                                <h3 class="fw-bold mb-1">
+                                    {{ replies_count }}
+                                </h3>
+                                <small class="text-muted">
+                                    Odpowiedzi
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3">
+                            <div class="bg-light rounded-3 p-3 h-100">
+                                <div class="text-primary mb-2">
+                                    <i class="bi bi-clock-history fs-3"></i>
+                                </div>
+                                <h3 class="fw-bold mb-1">
+                                    {{ days_on_platform }}
+                                </h3>
+                                <small class="text-muted">
+                                    Dni na platformie
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr>
+
                     <p class="small text-muted mb-4">
                         Dołączył:
-                        {{ profile.created_at|date:"d.m.Y" }}
+                        {{ profile.user.date_joined|date:"d.m.Y" }}
                     </p>
 
                     <div class="d-flex justify-content-center gap-2">
@@ -70,19 +127,17 @@
                             </a>
                         {% endif %}
 
-                        <a href="javascript:history.back()"
+                        <a href="{% url 'home' %}"
                            class="btn btn-outline-secondary">
-                            Wróć
+                            Strona główna
                         </a>
 
                     </div>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
 
 </div>

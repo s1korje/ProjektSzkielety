@@ -92,15 +92,22 @@ def user_logout(request):
     return redirect('login')
 
 
+
 @login_required
 def profile(request):
     user_profile, created = Profile.objects.get_or_create(
         user=request.user
     )
 
-    return render(request, 'core/user/profile.html', {
-        'profile': user_profile,
-    })
+    context = {
+        "profile": user_profile,
+        "is_own_profile": True,
+    }
+
+    context.update(get_profile_stats(request.user))
+
+    return render(request, "core/user/profile.html", context)
+
 
 
 @login_required
@@ -807,6 +814,33 @@ def comment_delete(request, event_id, comment_id):
     return redirect("event_detail", event_id=event.id)
 
 
+
+def get_profile_stats(user):
+    today = timezone.localdate()
+    registration_date = timezone.localtime(user.date_joined).date()
+
+    return {
+        "planned_events_count": PlannedEvent.objects.filter(
+            user=user
+        ).count(),
+
+        "comments_count": Comment.objects.filter(
+            user=user
+        ).count(),
+
+        "replies_count": Comment.objects.filter(
+            user=user,
+            parent__isnull=False
+        ).count(),
+
+        "days_on_platform": max(
+            (today - registration_date).days,
+            0
+        ),
+    }
+
+
+
 @login_required
 def profile_detail(request, username):
     viewed_user = get_object_or_404(
@@ -818,7 +852,15 @@ def profile_detail(request, username):
         user=viewed_user
     )
 
-    return render(request, "core/user/profile_detail.html", {
+    context = {
         "profile": user_profile,
         "is_own_profile": viewed_user == request.user,
-    })
+    }
+
+    context.update(get_profile_stats(viewed_user))
+
+    return render(
+        request,
+        "core/user/profile_detail.html",
+        context
+    )

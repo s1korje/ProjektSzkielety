@@ -12,7 +12,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
-
+from django.contrib.auth.models import User
 
 from .forms import (
     RegisterForm,
@@ -165,10 +165,9 @@ def event_detail(request, event_id):
         pk=event_id,
     )
 
-    # Pobieramy wszystkie komentarze wydarzenia jednym zapytaniem
-    # i budujemy z nich drzewo odpowiedzi o dowolnej głębokości.
+
     all_comments = list(
-        event.comments.select_related("user").order_by("created_at")
+        event.comments.select_related("user","user__profile").order_by("created_at")
     )
 
     comments_by_id = {comment.id: comment for comment in all_comments}
@@ -806,3 +805,20 @@ def comment_delete(request, event_id, comment_id):
         messages.success(request, "Komentarz został usunięty.")
 
     return redirect("event_detail", event_id=event.id)
+
+
+@login_required
+def profile_detail(request, username):
+    viewed_user = get_object_or_404(
+        User,
+        username=username
+    )
+
+    user_profile, created = Profile.objects.get_or_create(
+        user=viewed_user
+    )
+
+    return render(request, "core/user/profile_detail.html", {
+        "profile": user_profile,
+        "is_own_profile": viewed_user == request.user,
+    })

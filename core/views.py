@@ -31,15 +31,28 @@ class CustomLoginView(LoginView):
 
 
 def home(request):
+    now = timezone.now()
+
     upcoming_events = Event.objects.filter(
-        start_date__gte=timezone.now()
+        start_date__gte=now
     ).select_related(
-        'game',
-        'organizer'
+        'game', 'organizer'
     ).order_by('start_date')
+
+    next_planned_event = None
+
+    if request.user.is_authenticated:
+        next_planned_event = PlannedEvent.objects.filter(
+            user=request.user,
+            event__start_date__gte=now
+        ).select_related(
+            'event__game',
+            'event__organizer'
+        ).order_by('event__start_date').first()
 
     return render(request, 'core/home.html', {
         'upcoming_events': upcoming_events,
+        'next_planned_event': next_planned_event,
     })
 
 def manage(request):

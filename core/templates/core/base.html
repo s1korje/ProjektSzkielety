@@ -1,8 +1,14 @@
+{% load static %}
 <!doctype html>
 <html lang="pl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+    </script>
 
     <title>{% block title %}Planer e-sportowy{% endblock %}</title>
 
@@ -12,9 +18,9 @@
     >
 </head>
 
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
         <a class="navbar-brand fw-semibold" href="{% url 'home' %}">
             Planer e-sportowy
@@ -31,48 +37,38 @@
         >
             <span class="navbar-toggler-icon"></span>
         </button>
-    
+
         <div class="collapse navbar-collapse" id="mainNavbar">
             <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                <li class="nav-item dropdown hover-dropdown">
 
+                <li class="nav-item dropdown hover-dropdown">
                     <a class="nav-link dropdown-toggle text-light"
                        href="#"
                        id="browseDropdown"
                        role="button"
                        aria-expanded="false">
-
                         Przeglądaj
-
                     </a>
 
                     <ul class="dropdown-menu dropdown-menu-dark"
                         aria-labelledby="browseDropdown">
-
                         <li>
-                            <a class="dropdown-item"
-                               href="{% url 'event_list' %}">
+                            <a class="dropdown-item" href="{% url 'event_list' %}">
                                 Wydarzenia
                             </a>
                         </li>
-
                         <li>
-                            <a class="dropdown-item"
-                               href="{% url 'team_list' %}">
+                            <a class="dropdown-item" href="{% url 'team_list' %}">
                                 Drużyny
                             </a>
                         </li>
-
                         <li>
-                            <a class="dropdown-item"
-                                href="{% url 'organizer_list' %}">
+                            <a class="dropdown-item" href="{% url 'organizer_list' %}">
                                 Organizatorzy
                             </a>
                         </li>
-
                         <li>
-                            <a class="dropdown-item"
-                                href="{% url 'games_list' %}">
+                            <a class="dropdown-item" href="{% url 'games_list' %}">
                                 Gry
                             </a>
                         </li>
@@ -80,96 +76,104 @@
                 </li>
 
                 {% if user.is_authenticated and user.is_staff %}
-                    <a href="{% url 'manage' %}"
-                    class="btn btn-outline-light btn-sm">
+                    <a href="{% url 'manage' %}" class="btn btn-outline-light btn-sm">
                         Zarządzaj
                     </a>
                 {% endif %}
+
                 {% if user.is_authenticated %}
-
                     <li class="nav-item dropdown hover-dropdown">
-
                         <a class="nav-link dropdown-toggle text-light text-center"
-                        href="#"
-                        id="userDropdown"
-                        role="button"
-                        aria-expanded="false">
-                           <strong>
-                            Witaj,
-                            {% if user.first_name %}
-                                {{ user.profile.first_name }}
-                            {% else %}
-                                {{ user.username }}
-                            {% endif %}
-                        </strong>
+                           href="#"
+                           id="userDropdown"
+                           role="button"
+                           aria-expanded="false">
+                            <strong>
+                                Witaj,
+                                {% if user.first_name %}
+                                    {{ user.profile.first_name }}
+                                {% else %}
+                                    {{ user.username }}
+                                {% endif %}
+                            </strong>
                         </a>
 
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end"
                             aria-labelledby="userDropdown">
-
                             <li>
                                 <a class="dropdown-item" href="{% url 'profile' %}">
                                     Mój profil
                                 </a>
                             </li>
-
                             <li>
                                 <a class="dropdown-item" href="{% url 'my_plan' %}">
                                     Moje wydarzenia
                                 </a>
                             </li>
-
                         </ul>
-
                     </li>
 
-                    <form method="POST"
-                        action="{% url 'logout' %}"
-                        class="d-flex">
+                    <form method="POST" action="{% url 'logout' %}" class="d-flex">
                         {% csrf_token %}
-
                         <button type="submit" class="btn btn-danger btn-sm">
                             Wyloguj się
                         </button>
                     </form>
-
                 {% else %}
-
-                    <a class="btn btn-outline-light btn-sm"
-                       href="{% url 'login' %}">
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">
                         Zaloguj się
                     </a>
 
-                    <a class="btn btn-primary btn-sm"
-                       href="{% url 'register' %}">
+                    <a class="btn btn-primary btn-sm" href="{% url 'register' %}">
                         Zarejestruj się
                     </a>
                 {% endif %}
+
+                <button
+                    class="btn btn-outline-light theme-toggle-btn ms-lg-2"
+                    id="theme-toggle"
+                    type="button"
+                    aria-label="Przełącz motyw"
+                    title="Przełącz motyw"
+                >
+                    <svg id="theme-moon" xmlns="http://www.w3.org/2000/svg"
+                         width="20" height="20" fill="currentColor"
+                         viewBox="0 0 16 16">
+                        <path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.9 3.507c0 3.96 3.29 7.17 7.36 7.17.73 0 1.43-.105 2.09-.3a.77.77 0 0 1 .82.18.78.78 0 0 1 .12.86A8 8 0 1 1 5.22.05a.78.78 0 0 1 .78.228"/>
+                    </svg>
+
+                    <svg id="theme-sun" xmlns="http://www.w3.org/2000/svg"
+                         width="20" height="20" fill="currentColor"
+                         viewBox="0 0 16 16" class="d-none">
+                        <path d="M8 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7"/>
+                        <path d="M8 0a.5.5 0 0 1 .5.5V2a.5.5 0 0 1-1 0V.5A.5.5 0 0 1 8 0m0 14a.5.5 0 0 1 .5.5V16a.5.5 0 0 1-1 0v-1.5a.5.5 0 0 1 .5-.5M16 8a.5.5 0 0 1-.5.5H14a.5.5 0 0 1 0-1h1.5a.5.5 0 0 1 .5.5M2 8a.5.5 0 0 1-.5.5H0a.5.5 0 0 1 0-1h1.5A.5.5 0 0 1 2 8"/>
+                    </svg>
+                </button>
+
             </div>
         </div>
     </div>
 </nav>
+
 <main class="container my-4">
     {% if messages %}
         {% for message in messages %}
-
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
                  role="alert">
-
                 {{ message }}
-
                 <button type="button"
                         class="btn-close"
                         data-bs-dismiss="alert"
                         aria-label="Zamknij">
                 </button>
-
             </div>
         {% endfor %}
     {% endif %}
+
     {% block content %}
     {% endblock %}
 </main>
+
 <style>
     @media (min-width: 992px) {
         .hover-dropdown:hover > .dropdown-menu {
@@ -203,8 +207,157 @@
         background-color: #495057;
         color: #fff;
     }
+
+    .theme-toggle-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 36px;
+        padding: 6px;
+    }
+
+    
+    [data-bs-theme="light"] body {
+        background-color: #f8f9fa;
+        color: #212529;
+    }
+
+    [data-bs-theme="dark"] body {
+        background-color: #171a1d;
+        color: #f8f9fa;
+    }
+
+    [data-bs-theme="dark"] .navbar {
+        background-color: #343a40 !important;
+    }
+
+    [data-bs-theme="light"] .navbar {
+        background-color: #212529 !important;
+    }
+
+    [data-bs-theme="dark"] .card {
+        background-color: #2b3035;
+        color: #f8f9fa;
+        border-color: #495057;
+    }
+
+    [data-bs-theme="dark"] .card .text-muted {
+        color: #adb5bd !important;
+    }
+
+    [data-bs-theme="dark"] #home-hero {
+        background-color: #2b3035 !important;
+        color: #f8f9fa;
+    }
+
+    [data-bs-theme="dark"] #home-hero h1,
+    [data-bs-theme="dark"] #home-hero h2,
+    [data-bs-theme="dark"] #home-hero h3,
+    [data-bs-theme="dark"] #home-hero p {
+        color: #f8f9fa !important;
+    }
+
+    [data-bs-theme="dark"] #countdown-section .card {
+        background-color: #2b3035;
+        color: #f8f9fa;
+    }
+
+    [data-bs-theme="dark"] .countdown-number {
+        color: #f8f9fa;
+    }
+
+    [data-bs-theme="dark"] .countdown-muted,
+    [data-bs-theme="dark"] .countdown-label {
+        color: #adb5bd;
+    }
+
+    [data-bs-theme="dark"] .countdown-separator {
+        color: #6c757d;
+    }
+
+    [data-bs-theme="dark"] .countdown-badge {
+        background-color: #343f4d;
+        color: #8bb9ff;
+    }
+
+    [data-bs-theme="dark"] #countdown-section .btn-outline-primary {
+        color: #8bb9ff;
+        border-color: #8bb9ff;
+    }
+
+    [data-bs-theme="dark"] #countdown-section .btn-outline-primary:hover {
+        background-color: #0d6efd;
+        color: #fff;
+    }
+
+    [data-bs-theme="dark"] .text-muted {
+        color: #adb5bd !important;
+    }
+
+    [data-bs-theme="dark"] .form-control,
+    [data-bs-theme="dark"] .form-select {
+        background-color: #343a40;
+        color: #f8f9fa;
+        border-color: #495057;
+    }
+
+    [data-bs-theme="dark"] .form-control::placeholder {
+        color: #adb5bd;
+    }
+
+    [data-bs-theme="dark"] .form-control:focus,
+    [data-bs-theme="dark"] .form-select:focus {
+        background-color: #343a40;
+        color: #f8f9fa;
+    }
+
+    [data-bs-theme="dark"] .table {
+        --bs-table-bg: #2b3035;
+        --bs-table-color: #f8f9fa;
+        --bs-table-border-color: #495057;
+    }
+
+    [data-bs-theme="dark"] .dropdown-menu {
+        background-color: #2b3035;
+        border-color: #495057;
+    }
+
+    [data-bs-theme="dark"] .dropdown-item {
+        color: #f8f9fa;
+    }
+
+    [data-bs-theme="dark"] .dropdown-item:hover {
+        background-color: #495057;
+        color: #fff;
+    }
+
+    [data-bs-theme="light"] .theme-surface {
+        background-color: #ffffff;
+        color: #212529;
+        border: 1px solid #e9ecef;
+    }
+
+    [data-bs-theme="dark"] .theme-surface {
+        background-color: #2b3035;
+        color: #f8f9fa;
+        border: 1px solid #495057;
+    }
+
+    [data-bs-theme="dark"] .theme-surface .text-muted {
+        color: #adb5bd !important;
+    }
+
+    [data-bs-theme="dark"] .theme-surface h1,
+    [data-bs-theme="dark"] .theme-surface h2,
+    [data-bs-theme="dark"] .theme-surface h3,
+    [data-bs-theme="dark"] .theme-surface h4 {
+        color: #f8f9fa;
+    }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'core/js/theme.js' %}"></script>
 {% block extra_js %}
 {% endblock %}
 </body>

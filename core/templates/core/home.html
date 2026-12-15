@@ -1,5 +1,5 @@
-
 {% extends 'core/base.html' %}
+{% load static %}
 
 {% block title %}Strona główna | Planer e-sportowy{% endblock %}
 
@@ -7,7 +7,7 @@
 
 <div class="container py-4">
 
-    <div class="p-4 p-md-5 mb-5 bg-light rounded-3">
+    <div class="p-4 p-md-5 mb-5 theme-surface rounded-3">
         <div class="container-fluid py-3">
 
             <h1 class="display-5 fw-bold">
@@ -26,6 +26,120 @@
 
         </div>
     </div>
+
+    {% if user.is_authenticated %}
+
+        <section class="mb-5" id="countdown-section">
+
+            {% if next_planned_event %}
+
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+                    <div class="card-body p-4 p-md-5">
+
+                        <div class="row align-items-center g-4">
+
+                            <div class="col-lg-7">
+
+                                <span class="badge countdown-badge mb-3">
+                                    Obserwowane wydarzenie
+                                </span>
+
+                                <h2 class="fw-bold mb-2">
+                                    {{ next_planned_event.event.title }}
+                                </h2>
+
+                                <p class="countdown-muted mb-2">
+                                    {{ next_planned_event.event.game.name }}
+                                </p>
+
+                                <p class="countdown-muted mb-0">
+                                    <strong>Rozpoczęcie:</strong>
+                                    {{ next_planned_event.event.start_date|date:"d.m.Y, H:i" }}
+                                </p>
+
+                                <a href="{% url 'event_detail' next_planned_event.event.pk %}"
+                                   class="btn btn-outline-primary btn-sm mt-3">
+                                    Zobacz szczegóły
+                                </a>
+
+                            </div>
+
+                            <div class="col-lg-5">
+
+                                <p class="countdown-muted text-uppercase small fw-semibold text-center mb-3">
+                                    DO ROZPOCZĘCIA POZOSTAŁO
+                                </p>
+
+                                <div class="countdown-display"
+                                     id="event-countdown"
+                                     data-start="{{ next_planned_event.event.start_date|date:'c' }}">
+
+                                    <div class="countdown-unit">
+                                        <span class="countdown-number" id="countdown-days">00</span>
+                                        <span class="countdown-label">dni</span>
+                                    </div>
+
+                                    <span class="countdown-separator">:</span>
+
+                                    <div class="countdown-unit">
+                                        <span class="countdown-number" id="countdown-hours">00</span>
+                                        <span class="countdown-label">godz.</span>
+                                    </div>
+
+                                    <span class="countdown-separator">:</span>
+
+                                    <div class="countdown-unit">
+                                        <span class="countdown-number" id="countdown-minutes">00</span>
+                                        <span class="countdown-label">min.</span>
+                                    </div>
+
+                                    <span class="countdown-separator">:</span>
+
+                                    <div class="countdown-unit">
+                                        <span class="countdown-number" id="countdown-seconds">00</span>
+                                        <span class="countdown-label">sek.</span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="card border-0 shadow-sm rounded-4">
+
+                    <div class="card-body p-4 text-center">
+
+                        <h5 class="fw-bold mb-2">
+                            Nie masz jeszcze zaplanowanego wydarzenia
+                        </h5>
+
+                        <p class="text-muted mb-3">
+                            Dodaj interesujące Cię wydarzenie do swojego planu,
+                            a pojawi się tutaj odliczanie do jego rozpoczęcia.
+                        </p>
+
+                        <a href="{% url 'event_list' %}"
+                           class="btn btn-primary rounded-pill px-4">
+                            Przeglądaj wydarzenia
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
 
     <div class="mb-3">
 
@@ -60,12 +174,12 @@
 
                                 {% if event.banner %}
                                     <img src="{{ event.banner.url }}"
-                                        class="card-img-top event-image"
-                                        alt="Baner wydarzenia {{ event.title }}">
+                                         class="card-img-top event-image"
+                                         alt="Baner wydarzenia {{ event.title }}">
                                 {% else %}
                                     <img src="/media/events/place.jpg"
-                                        class="card-img-top event-image"
-                                        alt="Domyślna grafika wydarzenia">
+                                         class="card-img-top event-image"
+                                         alt="Domyślna grafika wydarzenia">
                                 {% endif %}
 
                                 <div class="card-body d-flex flex-column">
@@ -231,12 +345,101 @@
         border-radius: 4px;
     }
 
-    @media (max-width: 768px) {
+    #countdown-section .card {
+        background: #ffffff;
+        color: #212529;
+    }
 
-        .event-slide {
-            flex: 0 0 80%;
+    .countdown-badge {
+        background: #e9f2ff;
+        color: #0d6efd;
+        padding: 8px 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .countdown-muted {
+        color: #6c757d;
+    }
+
+    .countdown-display {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+    }
+
+    .countdown-unit {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 0;
+    }
+
+    .countdown-number {
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: #212529;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-label {
+        font-size: 0.75rem;
+        color: #6c757d;
+        margin-top: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .countdown-separator {
+        color: #adb5bd;
+        font-size: 2.5rem;
+        font-weight: 300;
+        line-height: 1.1;
+    }
+
+    #countdown-section .btn-outline-primary {
+        color: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+    #countdown-section .btn-outline-primary:hover {
+        background: #0d6efd;
+        color: #ffffff;
+    }
+
+    @media (max-width: 576px) {
+        .countdown-display {
+            gap: 5px;
         }
 
+        .countdown-number {
+            font-size: 1.8rem;
+        }
+
+        .countdown-separator {
+            font-size: 1.7rem;
+        }
+
+        .countdown-label {
+            font-size: 0.6rem;
+            margin-top: 5px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .countdown-display {
+            gap: 3px;
+        }
+
+        .countdown-number {
+            font-size: 1.55rem;
+        }
+
+        .countdown-separator {
+            font-size: 1.5rem;
+        }
     }
 
     @media (max-width: 480px) {
@@ -257,6 +460,18 @@
             font-size: 30px;
         }
 
+        .countdown-display {
+            gap: 3px;
+        }
+
+        .countdown-number {
+            font-size: 1.55rem;
+        }
+
+        .countdown-separator {
+            font-size: 1.5rem;
+        }
+
     }
 
 </style>
@@ -264,77 +479,5 @@
 {% endblock %}
 
 {% block extra_js %}
-
-<script>
-
-    const track = document.getElementById('eventsTrack');
-
-    if (track) {
-
-        const leftButton = document.getElementById('scrollLeft');
-        const rightButton = document.getElementById('scrollRight');
-
-        leftButton.addEventListener('click', () => {
-
-            track.scrollBy({
-                left: -350,
-                behavior: 'smooth'
-            });
-
-        });
-
-        rightButton.addEventListener('click', () => {
-
-            track.scrollBy({
-                left: 350,
-                behavior: 'smooth'
-            });
-
-        });
-
-        let isDragging = false;
-        let startX = 0;
-        let scrollStart = 0;
-
-        track.addEventListener('mousedown', (e) => {
-
-            if (e.button !== 0) return;
-
-            isDragging = true;
-            startX = e.pageX;
-            scrollStart = track.scrollLeft;
-
-            track.classList.add('dragging');
-
-        });
-
-        window.addEventListener('mouseup', () => {
-
-            isDragging = false;
-            track.classList.remove('dragging');
-
-        });
-
-        track.addEventListener('mouseleave', () => {
-
-            isDragging = false;
-            track.classList.remove('dragging');
-
-        });
-
-        track.addEventListener('mousemove', (e) => {
-
-            if (!isDragging) return;
-
-            e.preventDefault();
-
-            const distance = e.pageX - startX;
-            track.scrollLeft = scrollStart - distance;
-
-        });
-
-    }
-
-</script>
-
+<script src="{% static 'core/js/home.js' %}"></script>
 {% endblock %}
